@@ -335,6 +335,15 @@ input[type=search]:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(0,10
 input[type=url],input[type=number],input[type=tel]{padding:11px 14px;font-size:14px;background:#f6f9fd;border:1px solid var(--line);border-radius:12px;color:var(--ink);outline:none;width:100%;min-height:44px}
 input[type=url]:focus,input[type=number]:focus,input[type=tel]:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(0,100,210,.12);background:#fff}
 .btn-wa{background:#25d366}.btn-wa:hover{background:#1ebe5a;box-shadow:0 8px 18px rgba(37,211,102,.3)}
+.desc-box{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+.desc-box h4{font-size:15px;font-weight:800;color:var(--navy);margin-bottom:10px}
+.desc-aspects{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:12px}
+.desc-aspects:empty{display:none}
+.desc-aspects div{background:#f6f9fd;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.desc-aspects small{display:block;font-size:11px;color:var(--muted);font-weight:700}
+.desc-aspects b{font-size:13px;word-break:break-word}
+.desc-body{font-size:13.5px;line-height:1.65;color:var(--ink);white-space:pre-wrap;max-height:300px;overflow-y:auto;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+.desc-body a{color:var(--blue);font-weight:700}
 </style>
 </head>
 <body>
@@ -544,7 +553,7 @@ input[type=url]:focus,input[type=number]:focus,input[type=tel]:focus{border-colo
                         <div class="price-sub">Incluye diagramas paso a paso</div>
                     </div>
                     <a href="https://drive.google.com/file/d/1t__5dqkPY_o_eAnNaxzy8XbLruHTQXBT/view?usp=drive_link" target="_blank" class="btn-details btn-preview">👁 Vista Previa (3 Pág)</a>
-                    <button class="btn-details" onclick="comprarDesdeTarjeta(this)">Comprar e-Book · $10</button>
+                    <button class="btn-details" onclick="comprarDesdeTarjeta(this)">Comprar e-Book · $20</button>
                 </div>
             </div>
             <div class="card" style="cursor: default;">
@@ -561,7 +570,7 @@ input[type=url]:focus,input[type=number]:focus,input[type=tel]:focus{border-colo
                         <div class="price-sub">Incluye diagramas paso a paso</div>
                     </div>
                     <a href="https://drive.google.com/file/d/1ihJFW08xnrg1ljrfeFVsmwSdJItD10hL/view?usp=sharing" target="_blank" class="btn-details btn-preview" style="text-decoration:none;">👁️ Vista Previa (3 Pág)</a>
-                    <button class="btn-details" onclick="comprarDesdeTarjeta(this)">Comprar e-Book · $10</button>
+                    <button class="btn-details" onclick="comprarDesdeTarjeta(this)">Comprar e-Book · $20</button>
                 </div>
             </div>
             <div class="card" style="cursor: default;">
@@ -578,7 +587,7 @@ input[type=url]:focus,input[type=number]:focus,input[type=tel]:focus{border-colo
                         <div class="price-sub">Incluye diagramas paso a paso</div>
                     </div>
                     <a href="https://drive.google.com/file/d/1FVya6jP2Y2CPP1loKfrmEfDf5YOfCLdQ/view?usp=sharing" target="_blank" class="btn-details btn-preview" style="text-decoration:none;">👁️ Vista Previa (3 Pág)</a>
-                    <button class="btn-details" onclick="comprarDesdeTarjeta(this)">Comprar e-Book · $10</button>
+                    <button class="btn-details" onclick="comprarDesdeTarjeta(this)">Comprar e-Book · $20</button>
                 </div>
             </div>
             <div class="card" style="cursor: default;">
@@ -595,7 +604,7 @@ input[type=url]:focus,input[type=number]:focus,input[type=tel]:focus{border-colo
                         <div class="price-sub">Incluye diagramas paso a paso</div>
                     </div>
                     <a href="https://drive.google.com/file/d/1JrMlY2S7OcYLI1tbITRXlPcgv35hMlk9/view?usp=sharing" target="_blank" class="btn-details btn-preview" style="text-decoration:none;">👁️ Vista Previa (3 Pág)</a>
-                    <button class="btn-details" onclick="comprarDesdeTarjeta(this)">Comprar e-Book · $10</button>
+                    <button class="btn-details" onclick="comprarDesdeTarjeta(this)">Comprar e-Book · $20</button>
                 </div>
             </div>
             <div class="card" style="cursor: default;">
@@ -612,7 +621,7 @@ input[type=url]:focus,input[type=number]:focus,input[type=tel]:focus{border-colo
                         <div class="price-sub">Incluye diagramas paso a paso</div>
                     </div>
                     <a href="https://drive.google.com/file/d/1CYcMosEcyhgfLVSExFP-qmCom3J1IAI4/view?usp=sharing" target="_blank" class="btn-details btn-preview" style="text-decoration:none;">👁️ Vista Previa (3 Pág)</a>
-                    <button class="btn-details" onclick="comprarDesdeTarjeta(this)">Comprar e-Book · $10</button>
+                    <button class="btn-details" onclick="comprarDesdeTarjeta(this)">Comprar e-Book · $20</button>
                 </div>
             </div>
             <div class="card" style="cursor: default;">
@@ -629,7 +638,7 @@ input[type=url]:focus,input[type=number]:focus,input[type=tel]:focus{border-colo
                         <div class="price-sub">Incluye diagramas paso a paso</div>
                     </div>
                     <a href="https://drive.google.com/file/d/1eHKTGC1Zkp-MUjZQeELa3ktEHH7uaXBD/view?usp=sharing" target="_blank" class="btn-details btn-preview" style="text-decoration:none;">👁️ Vista Previa (3 Pág)</a>
-                    <button class="btn-details" onclick="comprarDesdeTarjeta(this)">Comprar e-Book · $10</button>
+                    <button class="btn-details" onclick="comprarDesdeTarjeta(this)">Comprar e-Book · $20</button>
                 </div>
             </div>
             <div class="card" style="cursor: default;">
@@ -646,7 +655,7 @@ input[type=url]:focus,input[type=number]:focus,input[type=tel]:focus{border-colo
                         <div class="price-sub">Incluye diagramas paso a paso</div>
                     </div>
                     <a href="https://drive.google.com/file/d/1sInY9QaR7LDWYzdu9rVkr73Z-nBcKOQ7/view?usp=sharing" target="_blank" class="btn-details btn-preview" style="text-decoration:none;">👁️ Vista Previa (3 Pág)</a>
-                    <button class="btn-details" onclick="comprarDesdeTarjeta(this)">Comprar e-Book · $10</button>
+                    <button class="btn-details" onclick="comprarDesdeTarjeta(this)">Comprar e-Book · $20</button>
                 </div>
             </div>
             <div class="card" style="cursor: default;">
@@ -663,7 +672,7 @@ input[type=url]:focus,input[type=number]:focus,input[type=tel]:focus{border-colo
                         <div class="price-sub">Incluye diagramas paso a paso</div>
                     </div>
                     <a href="https://drive.google.com/file/d/1Iy3A8HdHJnI--59dvo7VI6auzj1R_DLO/view?usp=sharing" target="_blank" class="btn-details btn-preview" style="text-decoration:none;">👁️ Vista Previa (3 Pág)</a>
-                    <button class="btn-details" onclick="comprarDesdeTarjeta(this)">Comprar e-Book · $10</button>
+                    <button class="btn-details" onclick="comprarDesdeTarjeta(this)">Comprar e-Book · $20</button>
                 </div>
             </div>
             <div class="card" style="cursor: default;">
@@ -680,7 +689,7 @@ input[type=url]:focus,input[type=number]:focus,input[type=tel]:focus{border-colo
                         <div class="price-sub">Incluye diagramas paso a paso</div>
                     </div>
                     <a href="https://drive.google.com/file/d/1LlDxoZ6cWKlqu1RklVhbYsD65vb3Zxyz/view?usp=sharing" target="_blank" class="btn-details btn-preview" style="text-decoration:none;">👁️ Vista Previa (3 Pág)</a>
-                    <button class="btn-details" onclick="comprarDesdeTarjeta(this)">Comprar e-Book · $10</button>
+                    <button class="btn-details" onclick="comprarDesdeTarjeta(this)">Comprar e-Book · $20</button>
                 </div>
             </div>
             <div class="card" style="cursor: default;">
@@ -697,7 +706,7 @@ input[type=url]:focus,input[type=number]:focus,input[type=tel]:focus{border-colo
                         <div class="price-sub">Incluye diagramas paso a paso</div>
                     </div>
                     <a href="https://drive.google.com/file/d/1HCUw8yU6jHbpvK529I1VQUx2ePIBYnOp/view?usp=sharing" target="_blank" class="btn-details btn-preview" style="text-decoration:none;">👁 Vista Previa (3 Pág)</a>
-                    <button class="btn-details" onclick="comprarDesdeTarjeta(this)">Comprar e-Book · $10</button>
+                    <button class="btn-details" onclick="comprarDesdeTarjeta(this)">Comprar e-Book · $20</button>
                 </div>
             </div>
             <div class="card" style="cursor: default;">
@@ -712,7 +721,7 @@ input[type=url]:focus,input[type=number]:focus,input[type=tel]:focus{border-colo
                         <div class="price-sub">Paso a paso con capturas reales</div>
                     </div>
                     <button class="btn-details btn-preview" onclick="abrirVistaGuia()">👁 Vista Previa (3 Pág)</button>
-                    <button class="btn-details" onclick="comprarGuiaZoom()">Comprar guía · $10</button>
+                    <button class="btn-details" onclick="comprarGuiaZoom()">Comprar guía · $20</button>
                 </div>
             </div>
             <div class="card" style="cursor: default;">
@@ -727,7 +736,7 @@ input[type=url]:focus,input[type=number]:focus,input[type=tel]:focus{border-colo
                         <div class="price-sub">Edición 2026 · paso a paso</div>
                     </div>
                     <button class="btn-details btn-preview" onclick="abrirVistaGuia('guiaLibertyPreview')">👁 Vista Previa (3 Pág)</button>
-                    <button class="btn-details" onclick="comprarGuia('Super guía: compra en eBay y recibe en Venezuela con Liberty Express')">Comprar guía · $10</button>
+                    <button class="btn-details" onclick="comprarGuia('Super guía: compra en eBay y recibe en Venezuela con Liberty Express')">Comprar guía · $20</button>
                 </div>
             </div>
             <div class="card" style="cursor: default;">
@@ -742,7 +751,7 @@ input[type=url]:focus,input[type=number]:focus,input[type=tel]:focus{border-colo
                         <div class="price-sub">Edición 2026 · paso a paso</div>
                     </div>
                     <button class="btn-details btn-preview" onclick="abrirVistaGuia('guiaAlibabaPreview')">👁 Vista Previa (3 Pág)</button>
-                    <button class="btn-details" onclick="comprarGuia('Super guía: importa de Alibaba y recibe en Venezuela con Import2Ven')">Comprar guía · $10</button>
+                    <button class="btn-details" onclick="comprarGuia('Super guía: importa de Alibaba y recibe en Venezuela con Import2Ven')">Comprar guía · $20</button>
                 </div>
             </div>
             <div class="card" style="cursor: default;">
@@ -757,7 +766,7 @@ input[type=url]:focus,input[type=number]:focus,input[type=tel]:focus{border-colo
                         <div class="price-sub">Edición 2026 · paso a paso</div>
                     </div>
                     <button class="btn-details btn-preview" onclick="abrirVistaGuia('guiaSheinPreview')">👁 Vista Previa (3 Pág)</button>
-                    <button class="btn-details" onclick="comprarGuia('Super guía: trae ropa de Shein a Venezuela con Liberty Express')">Comprar guía · $10</button>
+                    <button class="btn-details" onclick="comprarGuia('Super guía: trae ropa de Shein a Venezuela con Liberty Express')">Comprar guía · $20</button>
                 </div>
             </div>
         </div>
@@ -1224,7 +1233,7 @@ input[type=url]:focus,input[type=number]:focus,input[type=tel]:focus{border-colo
             <p>No confundas el tracking con el <b>número de pedido</b> de eBay (12-34567-89012): no sirve para la pre-alerta.</p></div></div>
 
             <div class="zg-lock"><div class="zg-lock-ic">🔒</div><div><h3>Sigue la guía completa</h3><p>Aquí termina la vista previa (3 páginas). La guía continúa con la pre-alerta, la consolidación, el pago y el retiro de tu paquete.</p></div>
-            <button class="btn-details" onclick="comprarGuiaZoom()">Comprar guía completa · $10</button></div>
+            <button class="btn-details" onclick="comprarGuiaZoom()">Comprar guía completa · $20</button></div>
         </div>
 
     </div>
@@ -1238,7 +1247,7 @@ input[type=url]:focus,input[type=number]:focus,input[type=tel]:focus{border-colo
             <h3>Resumen rápido: todo el proceso en una página</h3><ol><li><b>Crea tu cuenta Liberty</b> (registro en la web o en la app) y obtén tu código de cliente y tu dirección en Doral, Florida (Miami).</li><li><b>Copia tu dirección en eBay</b> con tu nombre y tu código Liberty. Compra solo a vendedores que envíen dentro de EE. UU. con número de seguimiento.</li><li><b>Espera el tracking</b> (1 a 3 días hábiles es lo normal). Cópialo de la app o del correo de eBay.</li><li><b>Haz la prealerta</b> en tu cuenta Liberty: un formulario por cada tracking, con el valor real pagado y una descripción clara. Prealertar da un 5% de descuento en el flete de ese paquete.</li><li><b>Sigue el paquete</b> hasta que Liberty lo marque como Recibido en su almacén.</li><li><b>Ojo con las cajas:</b> Liberty indica que no consolida ni reempaca; cada paquete se procesa por separado. Compra pensando en pocas cajas.</li><li><b>Revisa el costo y paga</b> (Liberty trabaja con pago en origen o destino; confirma cuál aplica a tu envío).</li><li><b>Aduana y retiro:</b> cuando el estado sea Disponible, retira en la agencia o recibe a domicilio, y revisa el paquete delante del personal antes de irte. Tienes un mes.</li></ol>
             <p style="margin-top:12px"><b>Las 4 reglas de oro.</b> (1) Tu código Liberty va siempre junto a tu nombre; (2) sin tracking no hay prealerta, y sin prealerta el paquete puede quedar como NO ID; (3) declara siempre el valor real; (4) confirma tarifa, restricciones y cómo funciona el impuesto de ventas con Liberty antes de pagar la compra en eBay.</p>
             <div class="zg-lock"><div class="zg-lock-ic">🔒</div><div><h3>Sigue la guía completa</h3><p>Aquí termina la vista previa (3 páginas). La guía completa incluye todos los pasos, cálculos de costos, plantillas, solución de problemas y checklists.</p></div>
-            <button class="btn-details" onclick="comprarGuia('Super guía: compra en eBay y recibe en Venezuela con Liberty Express')">Comprar guía completa · $10</button></div>
+            <button class="btn-details" onclick="comprarGuia('Super guía: compra en eBay y recibe en Venezuela con Liberty Express')">Comprar guía completa · $20</button></div>
         </div>
     </div>
 
@@ -1251,7 +1260,7 @@ input[type=url]:focus,input[type=number]:focus,input[type=tel]:focus{border-colo
             <h3>Resumen rápido: todo el proceso en una página</h3><ol><li><b>Crea tu casillero gratis</b> en portal.import2ven.com. Allí encuentras la dirección del almacén en China y tu código de cliente.</li><li><b>Elige proveedor en Alibaba</b> (con Trade Assurance si puedes) y negocia precio, embalaje y entrega hasta el almacén de Import2Ven en China.</li><li><b>Paga a tu proveedor:</b> en Alibaba, o con el servicio de Pago asistido (Alipay, comisión de 5%).</li><li><b>Pásale a tu proveedor la dirección y tu etiqueta</b> (código + tipo de envío + contenido). Debe ir pegada por fuera en cada caja.</li><li><b>Avisa a tu asesor</b> el tracking, el tipo de envío (marítimo o aéreo) y envía el invoice antes de que llegue la carga.</li><li><b>Recibes aviso con fotos</b> cuando llega a China. Miden tu caja y te dan la cotización.</li><li><b>Sigue el viaje</b> en tu casillero: tránsito, puerto, inventario y listo para entrega.</li><li><b>Paga el envío</b> (marítimo: al llegar a puerto nacional; aéreo: antes de salir de China) y recibe en tu puerta o retira en oficina.</li></ol>
             <p style="margin-top:12px"><b>Las 4 reglas de oro.</b> (1) Sin etiqueta, tu carga se pierde de vista y se va por marítimo; (2) sin invoice, tu paquete puede ser decomisado; (3) calcula el costo total antes de pagar al proveedor; (4) revisa tu paquete y reclama dentro de las 24 horas siguientes a recibirlo.</p>
             <div class="zg-lock"><div class="zg-lock-ic">🔒</div><div><h3>Sigue la guía completa</h3><p>Aquí termina la vista previa (3 páginas). La guía completa incluye todos los pasos, cálculos de costos, plantillas, solución de problemas y checklists.</p></div>
-            <button class="btn-details" onclick="comprarGuia('Super guía: importa de Alibaba y recibe en Venezuela con Import2Ven')">Comprar guía completa · $10</button></div>
+            <button class="btn-details" onclick="comprarGuia('Super guía: importa de Alibaba y recibe en Venezuela con Import2Ven')">Comprar guía completa · $20</button></div>
         </div>
     </div>
 
@@ -1269,7 +1278,7 @@ input[type=url]:focus,input[type=number]:focus,input[type=tel]:focus{border-colo
             <h3>Resumen rápido: todo el proceso en una página</h3><ol><li><b>Crea tu casillero gratis</b> en Liberty Express Venezuela. Recibes un código que empieza por VE y la dirección de Miami (Doral, Florida).</li><li><b>Arma tu carrito en Shein</b> con ropa permitida y, si puedes, en un solo pedido, con envío estándar (con seguimiento).</li><li><b>Pon la dirección de Liberty en Shein:</b> tu nombre, 8952 NW 24th Ter, y tu código VE- (en la línea 2 si no cabe en el nombre).</li><li><b>Paga en Shein</b> con tu tarjeta o método habitual. Si no tienes tarjeta, Liberty ofrece Compra Asistida.</li><li><b>Copia los números de seguimiento:</b> Shein puede dividir tu pedido en varios paquetes y cada uno trae el suyo.</li><li><b>Haz la pre-alerta</b> de cada tracking en la app o el portal de Liberty. Sin eso, el paquete puede quedar como NO ID.</li><li><b>Espera el estado Disponible</b> (Recibido, Empacado, Embarcado, Aduana, Distribución, Transferido, Auditoría, Disponible). Te llaman para coordinar.</li><li><b>Paga al retirar o recibir</b> (bolívares o divisa en efectivo, según indica Liberty), revisa el paquete frente al personal y retíralo en el mes siguiente.</li></ol>
             <p style="margin-top:12px"><b>Las 4 reglas de oro.</b> (1) Liberty no consolida ni reempaca: cada paquete se cobra aparte; (2) el marítimo para compras online exige más de 20 lb o al menos 3 pies cúbicos, y se solicita antes de que llegue a Miami; (3) tu código VE- debe ir en la dirección; (4) revisa la lista de artículos prohibidos antes de comprar.</p>
             <div class="zg-lock"><div class="zg-lock-ic">🔒</div><div><h3>Sigue la guía completa</h3><p>Aquí termina la vista previa (3 páginas). La guía completa incluye todos los pasos, cálculos de costos, plantillas, solución de problemas y checklists.</p></div>
-            <button class="btn-details" onclick="comprarGuia('Super guía: trae ropa de Shein a Venezuela con Liberty Express')">Comprar guía completa · $10</button></div>
+            <button class="btn-details" onclick="comprarGuia('Super guía: trae ropa de Shein a Venezuela con Liberty Express')">Comprar guía completa · $20</button></div>
         </div>
     </div>
 
@@ -1298,7 +1307,7 @@ input[type=url]:focus,input[type=number]:focus,input[type=tel]:focus{border-colo
     const numeroWhatsApp = "584244525080";
     // ====== CONFIGURACIÓN ======
     const TASA_BS = 1130;                   // Tasa fija Bs por 1 USD
-    const COMBOS = { 2: 17, 3: 23 };        // Combos: cantidad de manuales -> precio USD
+    const COMBOS = { 2: 35, 3: 45 };        // Combos: cantidad de manuales -> precio USD
     const PRECIO_MANUAL_USD = 20;           // Precio de todos los manuales y guías
     const COMISION_PAGO_MOVIL = 0;          // Comisión por Pago Móvil (0 = sin comisión)
     const WEBHOOK_URL = 'PEGA_AQUI_LA_URL_DE_TU_WEBHOOK_DE_MAKE';
@@ -1587,8 +1596,14 @@ input[type=url]:focus,input[type=number]:focus,input[type=tel]:focus{border-colo
                     <button class="btn-details btn-wa" style="margin-top:8px" onclick="cotizarEbay('${tempId}')">💬 Cotizar por WhatsApp</button>
                 </div>
             </div>
+            <div class="desc-box">
+                <h4>📋 Descripción del vendedor</h4>
+                <div id="descAspectos" class="desc-aspects"></div>
+                <div id="descBody" class="desc-body">Cargando descripción...</div>
+            </div>
         `;
         document.getElementById('productModal').classList.add('active');
+        cargarDescripcion(item);
     }
 
     function cerrarModal() { document.getElementById('productModal').classList.remove('active'); document.body.style.overflow=''; }
@@ -1912,6 +1927,46 @@ input[type=url]:focus,input[type=number]:focus,input[type=tel]:focus{border-colo
             window[n] = function () { const r = f.apply(this, arguments); window.scrollTo({ top: 0, behavior: 'smooth' }); return r; };
         });
     })();
+
+    // ====== DESCRIPCIÓN DEL VENDEDOR ======
+    function htmlATexto(h) {
+        const d = new DOMParser().parseFromString(String(h || ''), 'text/html');   // solo texto: nunca se inserta HTML del vendedor
+        d.querySelectorAll('script,style,noscript,iframe').forEach(n => n.remove());
+        d.querySelectorAll('br,p,div,li,tr,h1,h2,h3,h4,h5').forEach(n => n.append('\n'));
+        return (d.body.textContent || '').replace(/\u00a0/g, ' ').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+    }
+    function normalizarAspectos(a) {
+        if (!a) return [];
+        if (Array.isArray(a)) return a.map(x => ({ n: x.name || x.localizedName || x.label || '', v: Array.isArray(x.values) ? x.values.join(', ') : (Array.isArray(x.localizedValues) ? x.localizedValues.join(', ') : (x.value ?? '')) })).filter(x => x.n && x.v !== '');
+        if (typeof a === 'object') return Object.entries(a).map(([n, v]) => ({ n, v: Array.isArray(v) ? v.join(', ') : v })).filter(x => x.v !== '');
+        return [];
+    }
+    async function cargarDescripcion(item) {
+        const id = item.itemId || '';
+        window._descId = id;
+        let desc = item.description || item.shortDescription || '';
+        let aspectos = item.localizedAspects || item.itemSpecifics || item.aspects || [];
+        if ((!desc || !normalizarAspectos(aspectos).length) && id) {
+            try {
+                const r = await fetch(`/api/item?id=${encodeURIComponent(id)}`);
+                if (r.ok) {
+                    const d = await r.json(), it = d.item || d;
+                    desc = desc || it.description || it.shortDescription || '';
+                    if (!normalizarAspectos(aspectos).length) aspectos = it.localizedAspects || it.itemSpecifics || it.aspects || [];
+                }
+            } catch (e) {}
+        }
+        const body = document.getElementById('descBody'), box = document.getElementById('descAspectos');
+        if (!body || window._descId !== id) return;                 // el cliente cerró o abrió otro producto
+        const filas = normalizarAspectos(aspectos).slice(0, 40);
+        box.innerHTML = filas.map(f => `<div><small>${esc(f.n)}</small><b>${esc(f.v)}</b></div>`).join('');
+        const texto = htmlATexto(desc).slice(0, 5000);
+        if (texto) body.textContent = texto;
+        else {
+            const url = item.itemWebUrl || item.itemUrl || '';
+            body.innerHTML = 'El vendedor no incluyó descripción disponible en este listado.' + (url ? ` <a href="${esc(url)}" target="_blank" rel="noopener">Ver la publicación original en eBay</a>` : '') + ' También puedes pedirnos los detalles por WhatsApp.';
+        }
+    }
 </script>
 </body>
 </html>
