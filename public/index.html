@@ -457,6 +457,101 @@ footer h4{color:#fff;font-size:14px;font-weight:800;margin-bottom:12px}
 .ft-bottom{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid rgba(255,255,255,.14);margin-top:32px;padding-top:18px;font-size:12.5px}
 .ft-top{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#fff;font-weight:700;padding:0 16px;border-radius:999px;cursor:pointer;min-height:42px;transition:.2s}
 .ft-top:hover{background:#fff;color:var(--navy)}
+
+/* ===== Panel de filtros (rediseño) ===== */
+[hidden]{display:none!important}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@keyframes fpSlide{from{opacity:0;transform:translateY(-12px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes chipPop{0%{transform:scale(.6)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes badgePop{0%{transform:scale(.4)}55%{transform:scale(1.35)}100%{transform:scale(1)}}
+@keyframes shimmer{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-3px) rotate(-8deg)}}
+
+.filter-panel{position:relative;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:22px;box-shadow:var(--sh);overflow:hidden;animation:fpSlide .5s cubic-bezier(.2,.8,.2,1) both}
+.filter-panel::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,var(--blue),#00b2ff,var(--yellow),var(--blue));background-size:200% 100%;animation:shimmer 6s linear infinite}
+.fp-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 14px}
+.fp-title{display:flex;align-items:center;gap:10px;font-size:1.05rem;font-weight:800;color:var(--navy)}
+.fp-ic{width:36px;height:36px;border-radius:12px;background:var(--blue-soft);display:inline-flex;align-items:center;justify-content:center;font-size:18px;animation:floaty 3.5s ease-in-out infinite}
+.fp-badge{min-width:24px;height:24px;padding:0 8px;border-radius:999px;background:var(--blue);color:#fff;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+.fp-badge.pop{animation:badgePop .4s ease}
+.fp-clear{display:inline-flex;align-items:center;gap:6px;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;border-radius:999px;padding:0 14px;min-height:38px;font-size:13px;font-weight:800;cursor:pointer;transition:background .2s,transform .15s;animation:fpSlide .3s ease backwards}
+.fp-clear:hover{background:#fee2e2;transform:translateY(-1px)}
+
+/* Categorías rápidas */
+.category-tags{padding:2px 2px 12px;margin-bottom:6px}
+.category-tags .tag{display:inline-flex;align-items:center;gap:6px;background:#f6f9fd;border:1.5px solid var(--line);color:var(--ink);padding:0 16px;min-height:42px;border-radius:999px;font-size:13px;font-weight:700;cursor:pointer;transition:transform .2s,box-shadow .2s,border-color .2s,color .2s,background .2s}
+.category-tags .tag:hover{transform:translateY(-3px);border-color:var(--blue);color:var(--blue);background:#fff;box-shadow:0 8px 18px rgba(0,100,210,.16)}
+.category-tags .tag:active{transform:scale(.95)}
+.category-tags .tag.active{color:#fff;border-color:transparent;background:linear-gradient(110deg,var(--blue),#00a2ff,var(--blue));background-size:200% 100%;animation:shimmer 3s linear infinite;box-shadow:0 8px 20px rgba(0,100,210,.32)}
+
+/* Tarjetas de filtro */
+.fgrid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:760px){.fgrid{grid-template-columns:repeat(3,1fr);gap:14px}.fprice{grid-column:1/-1}}
+.fcard{background:linear-gradient(180deg,#fbfdff,#f4f8fd);border:1px solid var(--line);border-radius:16px;padding:14px;transition:transform .25s,box-shadow .25s,border-color .25s;animation:fpSlide .55s cubic-bezier(.2,.8,.2,1) backwards}
+.fcard:nth-child(1){animation-delay:.05s}.fcard:nth-child(2){animation-delay:.12s}.fcard:nth-child(3){animation-delay:.19s}.fcard:nth-child(4){animation-delay:.26s}
+.fcard:hover,.fcard:focus-within{transform:translateY(-3px);border-color:#b9d4f6;box-shadow:0 12px 26px rgba(0,100,210,.12)}
+.flabel{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px}
+.flabel span{font-size:16px}
+
+/* Control segmentado con indicador deslizante */
+.seg{position:relative;display:grid;grid-template-columns:repeat(var(--n,3),1fr);background:#e7eef8;border-radius:14px;padding:4px;isolation:isolate}
+.seg-thumb{position:absolute;z-index:0;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/var(--n,3));border-radius:11px;background:linear-gradient(135deg,var(--blue),#0a8bff);box-shadow:0 6px 14px rgba(0,100,210,.35);transform:translateX(calc(var(--i,0) * 100%));transition:transform .4s cubic-bezier(.34,1.56,.64,1)}
+.seg button{position:relative;z-index:1;background:none;border:0;min-height:40px;padding:0 6px;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer;border-radius:11px;transition:color .25s}
+.seg button:hover{color:var(--blue)}
+.seg button.active{color:#fff}
+
+/* Select con estilo propio */
+.sel-wrap{position:relative}
+.sel-wrap::after{content:"";position:absolute;right:16px;top:50%;width:8px;height:8px;border-right:2.5px solid var(--blue);border-bottom:2.5px solid var(--blue);transform:translateY(-70%) rotate(45deg);pointer-events:none;transition:transform .25s}
+.sel-wrap:focus-within::after{transform:translateY(-30%) rotate(225deg)}
+.fsel{appearance:none;-webkit-appearance:none;width:100%;min-height:48px;padding:0 40px 0 14px;background:#fff;border:1.5px solid var(--line);border-radius:14px;font-size:14px;font-weight:700;color:var(--ink);cursor:pointer;transition:border-color .2s,box-shadow .2s}
+.fsel:hover{border-color:#9fc4f2}
+.fsel:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4px rgba(0,100,210,.14)}
+
+/* Rango de precio */
+.pr-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.pr-chip{background:#fff;border:1.5px solid var(--line);color:var(--ink);border-radius:999px;min-height:38px;padding:0 14px;font-size:13px;font-weight:700;cursor:pointer;transition:transform .2s,border-color .2s,background .2s,color .2s,box-shadow .2s}
+.pr-chip:hover{transform:translateY(-2px);border-color:var(--blue);color:var(--blue)}
+.pr-chip:active{transform:scale(.94)}
+.pr-chip.active{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 6px 16px rgba(0,100,210,.3);animation:chipPop .35s ease}
+.pr-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+.pr-sep{color:var(--muted);font-weight:800}
+.money{display:flex;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:14px;overflow:hidden;min-height:48px;transition:border-color .2s,box-shadow .2s}
+.money:focus-within{border-color:var(--blue);box-shadow:0 0 0 4px rgba(0,100,210,.14)}
+.money>span{padding:0 4px 0 14px;font-weight:800;color:var(--blue);font-size:15px}
+.money input[type=number]{flex:1;min-width:0;width:100%;border:0;background:transparent;box-shadow:none;border-radius:0;padding:0 12px 0 4px;min-height:46px;font-size:14px;font-weight:700;-moz-appearance:textfield;appearance:textfield}
+.money input[type=number]:focus{background:transparent;box-shadow:none;outline:none}
+.money input[type=number]::-webkit-outer-spin-button,.money input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.pr-actions{grid-column:1/-1;display:flex;gap:8px}
+.fbtn{position:relative;overflow:hidden;flex:1;min-height:46px;border-radius:14px;font-size:14px;font-weight:800;cursor:pointer;border:1.5px solid transparent;transition:transform .15s,box-shadow .2s,background .2s}
+.fbtn:active{transform:scale(.97)}
+.fbtn.primary{background:linear-gradient(135deg,var(--blue),#0a8bff);color:#fff;box-shadow:0 8px 18px rgba(0,100,210,.3)}
+.fbtn.primary::after{content:"";position:absolute;top:0;left:-70%;width:50%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);transition:left .6s}
+.fbtn.primary:hover::after{left:130%}
+.fbtn.primary:hover{box-shadow:0 12px 24px rgba(0,100,210,.4);transform:translateY(-2px)}
+.fbtn.ghost{background:#fff;border-color:var(--line);color:var(--muted)}
+.fbtn.ghost:hover{border-color:#fca5a5;color:#b91c1c;background:#fef2f2}
+@media(min-width:760px){.pr-row{grid-template-columns:1fr auto 1fr auto auto}.pr-actions{display:contents}.fbtn{flex:none;padding:0 26px}}
+
+/* Filtros de iPhone */
+.if-box{position:relative;background:linear-gradient(180deg,#fff,#f6faff);border:1px solid var(--line);border-radius:18px;padding:18px 18px 16px 22px;margin-bottom:16px;box-shadow:var(--sh);overflow:hidden;animation:fpSlide .5s cubic-bezier(.2,.8,.2,1) both}
+.if-box::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(var(--blue),#00b2ff)}
+.if-title{font-size:16px;font-weight:800;color:var(--navy);margin-bottom:14px}
+.if-group{margin-bottom:14px}
+.if-group label{display:block;font-size:11.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px}
+.if-box .tag{position:relative;display:inline-flex;align-items:center;gap:6px;background:#fff;border:1.5px solid var(--line);color:var(--ink);padding:0 16px;min-height:42px;border-radius:999px;font-size:13px;font-weight:700;cursor:pointer;transition:transform .2s,border-color .2s,background .2s,color .2s,box-shadow .2s}
+.if-box .tag:hover{transform:translateY(-2px);border-color:var(--blue);color:var(--blue)}
+.if-box .tag:active{transform:scale(.94)}
+.if-box .if-chips .tag:not(#ifUnlocked).active{background:linear-gradient(135deg,var(--blue),#0a8bff);color:#fff;border-color:transparent;box-shadow:0 6px 16px rgba(0,100,210,.3)}
+.if-box .if-chips .tag:not(#ifUnlocked).active::before{content:"✓";font-weight:800;animation:chipPop .35s ease}
+/* "Desbloqueado" como interruptor */
+#ifUnlocked{padding-left:62px}
+#ifUnlocked::before{content:"";position:absolute;left:14px;top:50%;width:36px;height:20px;border-radius:999px;background:#cbd5e1;transform:translateY(-50%);transition:background .25s}
+#ifUnlocked::after{content:"";position:absolute;left:17px;top:50%;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);transform:translateY(-50%);transition:left .3s cubic-bezier(.34,1.56,.64,1)}
+#ifUnlocked.active{background:#ecfdf5;border-color:var(--green);color:#047857}
+#ifUnlocked.active::before{background:var(--green)}
+#ifUnlocked.active::after{left:33px}
+.if-box>.btn-back-categories{min-height:40px;font-size:13px}
 </style>
 </head>
 <body>
@@ -673,53 +768,81 @@ footer h4{color:#fff;font-size:14px;font-weight:800;margin-bottom:12px}
             <button class="btn-details" onclick="abrirCotizacion()">💬 Cotizar por WhatsApp</button>
         </div>
 
-        <div class="search-panel" style="margin-bottom: 20px; box-shadow: none; border: 1px solid var(--border-glass);">
+        <div class="filter-panel">
+            <div class="fp-head">
+                <div class="fp-title"><span class="fp-ic" aria-hidden="true">🎛️</span>Filtros de búsqueda<span class="fp-badge" id="fpBadge" hidden>0</span></div>
+                <button type="button" class="fp-clear" id="fpClear" onclick="limpiarTodosFiltros()" hidden>✕ Limpiar todo</button>
+            </div>
+
             <div class="category-tags">
+                <span class="tag" onclick="filtrarCategoria('iPhone', this)">📱 iPhone</span>
                 <span class="tag" onclick="filtrarCategoria('laptop gamer', this)">💻 Laptops Gamer</span>
                 <span class="tag" onclick="filtrarCategoria('smart watch', this)">⌚ Smartwatches</span>
                 <span class="tag" onclick="filtrarCategoria('dji drone', this)">🚁 Drones</span>
                 <span class="tag" onclick="filtrarCategoria('sony camera', this)">📷 Cámaras</span>
+                <span class="tag" onclick="filtrarCategoria('playstation 5', this)">🎮 Consolas</span>
                 <span class="tag" onclick="filtrarCategoria('mechanical keyboard', this)">⌨️ Teclados Pro</span>
             </div>
 
-            <div class="ebay-filters-grid">
-                <div class="filter-group">
-                    <label>Condición</label>
-                    <select id="filterCondition" class="filter-select" onchange="realizarBusquedaManual()">
+            <div class="fgrid">
+                <div class="fcard">
+                    <div class="flabel" id="lblCond"><span>🏷️</span>Condición</div>
+                    <div class="seg" data-target="filterCondition" role="group" aria-labelledby="lblCond" style="--n:3;--i:0">
+                        <span class="seg-thumb" aria-hidden="true"></span>
+                        <button type="button" class="active" aria-pressed="true" data-value="" onclick="setSeg(this)">Todas</button>
+                        <button type="button" aria-pressed="false" data-value="NEW" onclick="setSeg(this)">Nuevo</button>
+                        <button type="button" aria-pressed="false" data-value="USED" onclick="setSeg(this)">Usado</button>
+                    </div>
+                    <select id="filterCondition" class="sr-only" tabindex="-1" aria-hidden="true" onchange="realizarBusquedaManual()">
                         <option value="">Todas</option>
                         <option value="NEW">Nuevo</option>
                         <option value="USED">Usado</option>
                     </select>
                 </div>
-                <div class="filter-group">
-                    <label>Compra</label>
-                    <select id="filterBuyingFormat" class="filter-select" onchange="realizarBusquedaManual()">
+                <div class="fcard">
+                    <div class="flabel" id="lblBuy"><span>🛒</span>Tipo de compra</div>
+                    <div class="seg" data-target="filterBuyingFormat" role="group" aria-labelledby="lblBuy" style="--n:3;--i:0">
+                        <span class="seg-thumb" aria-hidden="true"></span>
+                        <button type="button" class="active" aria-pressed="true" data-value="" onclick="setSeg(this)">Todas</button>
+                        <button type="button" aria-pressed="false" data-value="FIXED_PRICE" onclick="setSeg(this)">Comprar ya</button>
+                        <button type="button" aria-pressed="false" data-value="AUCTION" onclick="setSeg(this)">Subasta</button>
+                    </div>
+                    <select id="filterBuyingFormat" class="sr-only" tabindex="-1" aria-hidden="true" onchange="realizarBusquedaManual()">
                         <option value="">Cualquiera</option>
                         <option value="FIXED_PRICE">Comprar Ya</option>
                         <option value="AUCTION">Subasta</option>
                     </select>
                 </div>
-                <div class="filter-group">
-                    <label>Ordenar</label>
-                    <select id="sortOrder" class="filter-select" onchange="ordenarResultadosActuales()">
-                        <option value="default">Relevancia</option>
-                        <option value="low">Menor Precio</option>
-                        <option value="high">Mayor Precio</option>
-                    </select>
+                <div class="fcard">
+                    <label class="flabel" for="sortOrder"><span>↕️</span>Ordenar por</label>
+                    <div class="sel-wrap">
+                        <select id="sortOrder" class="fsel" onchange="ordenarResultadosActuales()">
+                            <option value="default">Relevancia</option>
+                            <option value="low">Menor precio</option>
+                            <option value="high">Mayor precio</option>
+                        </select>
+                    </div>
                 </div>
-                <div class="filter-group filter-price">
-                    <label>Rango de precio (USD)</label>
-                    <div class="if-price">
-                        <input type="number" id="ifPrecioMin" class="filter-select" min="0" step="1" inputmode="numeric" placeholder="Mín $" onkeydown="if(event.key==='Enter')aplicarPrecio()">
-                        <span class="sep">–</span>
-                        <input type="number" id="ifPrecioMax" class="filter-select" min="0" step="1" inputmode="numeric" placeholder="Máx $" onkeydown="if(event.key==='Enter')aplicarPrecio()">
-                        <button class="btn-back-categories" onclick="aplicarPrecio()">Aplicar</button>
-                        <button class="btn-back-categories" onclick="limpiarPrecio()">Quitar</button>
+                <div class="fcard fprice">
+                    <div class="flabel"><span>💲</span>Rango de precio (USD)</div>
+                    <div class="pr-chips" id="prChips">
+                        <button type="button" class="pr-chip" data-min="" data-max="100" onclick="rangoRapido(this)">Hasta $100</button>
+                        <button type="button" class="pr-chip" data-min="100" data-max="300" onclick="rangoRapido(this)">$100 – $300</button>
+                        <button type="button" class="pr-chip" data-min="300" data-max="600" onclick="rangoRapido(this)">$300 – $600</button>
+                        <button type="button" class="pr-chip" data-min="600" data-max="" onclick="rangoRapido(this)">Más de $600</button>
+                    </div>
+                    <div class="pr-row">
+                        <label class="money"><span>$</span><input type="number" id="ifPrecioMin" min="0" step="1" inputmode="numeric" placeholder="Mínimo" aria-label="Precio mínimo en dólares" onkeydown="if(event.key==='Enter')aplicarPrecio()"></label>
+                        <span class="pr-sep" aria-hidden="true">—</span>
+                        <label class="money"><span>$</span><input type="number" id="ifPrecioMax" min="0" step="1" inputmode="numeric" placeholder="Máximo" aria-label="Precio máximo en dólares" onkeydown="if(event.key==='Enter')aplicarPrecio()"></label>
+                        <div class="pr-actions">
+                            <button type="button" class="fbtn primary" onclick="aplicarPrecio()">Aplicar</button>
+                            <button type="button" class="fbtn ghost" onclick="limpiarPrecio()">Quitar</button>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
-
         <div id="searchContainer" class="section-block" style="display: none; margin-bottom: 20px;">
             <div class="section-title">Resultados de Búsqueda <span>Live eBay</span></div>
             <div id="iphoneFilters" class="if-box" style="display:none">
@@ -1729,7 +1852,7 @@ footer h4{color:#fff;font-size:14px;font-weight:800;margin-bottom:12px}
 
     function filtrarCategoria(termino, elementoTag) {
         if(elementoTag) {
-            document.querySelectorAll('.tag').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.category-tags .tag').forEach(t => t.classList.remove('active'));
             elementoTag.classList.add('active');
         }
         document.getElementById('keyword').value = termino;
@@ -2261,7 +2384,81 @@ footer h4{color:#fff;font-size:14px;font-weight:800;margin-bottom:12px}
         return partes.join(' ');
     }
     // Sin filtro por estado reacondicionado: se muestran todos los resultados
-    function filtrarIphoneLocal(q, items) { return items; }
+    function filtrarIphoneLocal(q, items) {
+        const cond = (document.getElementById('filterCondition') || {}).value || '';
+        const fmt = (document.getElementById('filterBuyingFormat') || {}).value || '';
+        if (!cond && !fmt) return items;
+        return items.filter(i => {
+            if (cond && i.condition) {                       // si el dato no viene, no se descarta el producto
+                const c = String(i.condition).toLowerCase();
+                const esNuevo = /\b(new|nuevo|brand new|open box)\b/.test(c) && !/used|usado|refurb|reacondicionado|pre-owned|for parts/.test(c);
+                if (cond === 'NEW' && !esNuevo) return false;
+                if (cond === 'USED' && esNuevo) return false;
+            }
+            if (fmt && i.buyingFormat) {
+                const esSubasta = String(i.buyingFormat).toUpperCase().includes('AUCTION');
+                if (fmt === 'AUCTION' && !esSubasta) return false;
+                if (fmt === 'FIXED_PRICE' && esSubasta) return false;
+            }
+            return true;
+        });
+    }
+
+    // ====== PANEL DE FILTROS: interfaz ======
+    function contarFiltros() {
+        const v = id => (document.getElementById(id) || {}).value || '';
+        return (v('filterCondition') ? 1 : 0) + (v('filterBuyingFormat') ? 1 : 0) + (v('sortOrder') && v('sortOrder') !== 'default' ? 1 : 0)
+            + ((precioF.min !== '' || precioF.max !== '') ? 1 : 0) + (ipf.unlocked ? 1 : 0) + (ipf.storage ? 1 : 0);
+    }
+    function sincronizarFiltrosUI() {
+        document.querySelectorAll('.seg').forEach(seg => {
+            const sel = document.getElementById(seg.dataset.target);
+            if (!sel) return;
+            const btns = [...seg.querySelectorAll('button')];
+            let idx = btns.findIndex(b => b.dataset.value === sel.value);
+            if (idx < 0) idx = 0;
+            seg.style.setProperty('--i', idx);
+            btns.forEach((b, k) => { b.classList.toggle('active', k === idx); b.setAttribute('aria-pressed', k === idx ? 'true' : 'false'); });
+        });
+        document.querySelectorAll('#prChips .pr-chip').forEach(c => {
+            c.classList.toggle('active', c.dataset.min === String(precioF.min) && c.dataset.max === String(precioF.max));
+        });
+        const n = contarFiltros(), badge = document.getElementById('fpBadge'), clear = document.getElementById('fpClear');
+        if (!badge || !clear) return;
+        const prev = badge.textContent;
+        badge.hidden = n === 0; clear.hidden = n === 0;
+        badge.textContent = n;
+        badge.setAttribute('aria-label', n + (n === 1 ? ' filtro activo' : ' filtros activos'));
+        if (prev !== String(n) && n > 0) { badge.classList.remove('pop'); void badge.offsetWidth; badge.classList.add('pop'); }
+    }
+    function setSeg(btn) {
+        const seg = btn.closest('.seg'), sel = seg && document.getElementById(seg.dataset.target);
+        if (!sel || sel.value === btn.dataset.value) return;
+        sel.value = btn.dataset.value;
+        sincronizarFiltrosUI();
+        sel.dispatchEvent(new Event('change', { bubbles: true }));   // dispara la búsqueda como antes
+    }
+    function rangoRapido(btn) {
+        if (btn.classList.contains('active')) { limpiarPrecio(); return; }   // segundo clic = quitar
+        document.getElementById('ifPrecioMin').value = btn.dataset.min;
+        document.getElementById('ifPrecioMax').value = btn.dataset.max;
+        aplicarPrecio();
+    }
+    function limpiarTodosFiltros() {
+        ['filterCondition', 'filterBuyingFormat'].forEach(id => { const s = document.getElementById(id); if (s) s.value = ''; });
+        const so = document.getElementById('sortOrder'); if (so) so.value = 'default';
+        precioF.min = ''; precioF.max = '';
+        document.getElementById('ifPrecioMin').value = ''; document.getElementById('ifPrecioMax').value = '';
+        ipf.unlocked = false; ipf.storage = '';
+        const u = document.getElementById('ifUnlocked'); if (u) u.classList.remove('active');
+        document.querySelectorAll('#iphoneFilters .if-chips').forEach(g => {
+            g.querySelectorAll('.tag:not(#ifUnlocked)').forEach(t => t.classList.remove('active'));
+            const first = g.querySelector('.tag:not(#ifUnlocked)'); if (first) first.classList.add('active');
+        });
+        document.querySelectorAll('.category-tags .tag').forEach(t => t.classList.remove('active'));
+        sincronizarFiltrosUI();
+        if (document.getElementById('keyword').value.trim()) realizarBusquedaManual();
+    }
 
     (function () {
         ['seleccionarVentanaCategoria', 'cerrarVentanaCategorias'].forEach(n => {
@@ -2379,6 +2576,14 @@ footer h4{color:#fff;font-size:14px;font-weight:800;margin-bottom:12px}
         if (typeof cer === 'function') window.cerrarVentanaCategorias = function () { const r = cer.apply(this, arguments); marcarNav('home'); return r; };
         marcarNav('home');
     } catch (err) { console.error('Navegación:', err); }
+
+    // ---- Sincronizar la interfaz de filtros (contador, indicadores, chips de precio) ----
+    try {
+        const p1 = document.getElementById('panelCategory1');
+        const sync = () => setTimeout(() => { if (typeof sincronizarFiltrosUI === 'function') sincronizarFiltrosUI(); }, 0);
+        if (p1) ['click', 'change', 'input'].forEach(ev => p1.addEventListener(ev, sync));
+        sync();
+    } catch (err) { console.error('Filtros:', err); }
 
     // ---- Tendencias en vivo (eBay) en la portada ----
     (async function () {
