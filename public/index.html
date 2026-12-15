@@ -2226,27 +2226,39 @@ const GUIA4_PAGES = [
             nota: `Total con envío a Venezuela incluido (peso ${fmtKg(e.kg)}). Verificamos el producto y el total antes de comprarlo.`
         });
     }
-    function enviarWhatsApp(lineas) {
+    function enviarWhatsApp(lineas, ventana) {
         const texto = lineas.filter(l => l !== null && l !== undefined).join('\n');
-        window.open(`https://wa.me/${numeroWhatsApp}?text=${encodeURIComponent(texto)}`, '_blank');
+        const url = `https://wa.me/${numeroWhatsApp}?text=${encodeURIComponent(texto)}`;
+        if (ventana && !ventana.closed) ventana.location.href = url;   // pestaña abierta al tocar el botón (evita el bloqueo de ventanas emergentes)
+        else window.open(url, '_blank');
     }
     function cotizarEbay(tempId) {
         const item = todosLosProductosCargados[tempId]; if (!item) return;
-        const e = calcularEnvio(item), base = e.base;
+        if (calcularEnvio(item).estado !== 'pendiente') { enviarCotizacionEbay(item); return; }
+        // El peso aún se está leyendo: se espera (máx. 8 s) para que el mensaje lleve el total real con envío
+        const ventana = window.open('', '_blank');
+        mostrarToast('Calculando el envío para tu cotización…');
+        Promise.race([resolverPeso(item), new Promise(r => setTimeout(r, 8000))]).then(() => enviarCotizacionEbay(item, ventana));
+    }
+    function enviarCotizacionEbay(item, ventana) {
+        const e = calcularEnvio(item), cur = item.currency || 'USD';
         const url = item.itemWebUrl || item.itemUrl || '';
+        const ok = e.estado === 'ok';
+        const totalBs = fmtBs(e.total * (1 + COMISION_PAGO_MOVIL) * TASA_BS);
         enviarWhatsApp([
             'Hola Smart Hauss 👋, quiero cotizar este producto de eBay:', '',
             `📦 ${item.title}`,
             url ? `🔗 ${url}` : null,
-            `💵 Precio en eBay: ${fmtUsd(base)} ${item.currency || 'USD'} (≈ ${fmtBs(base * TASA_BS)})`,
-            `🏷️ Condición: ${item.condition || 'No especificada'}`,
-            e.estado === 'ok' ? `⚖️ Peso en la publicación: ${fmtKg(e.kg)} → envío a Venezuela + seguro incluidos` : '⚖️ La publicación no indica el peso (por confirmar)',
-            e.estado === 'ok' ? `💰 Total con envío: ${fmtUsd(e.total)} (≈ ${fmtBs(e.total * TASA_BS)})` : null,
+            `🏷️ Condición: ${item.condition || 'No especificada'}`, '',
+            `💵 Precio en eBay: ${fmtUsd(e.base)} ${cur}`,
+            ok ? `⚖️ Peso en la publicación: ${fmtKg(e.kg)}` : '⚖️ La publicación no indica el peso (por confirmar)',
+            ok ? `💰 Total de importación a Venezuela (envío y seguro incluidos): ${fmtUsd(e.total)} ${cur} (≈ ${totalBs})`
+               : `💰 Total de importación a Venezuela, desde: ${fmtUsd(e.total)} ${cur} (≈ ${totalBs}). Falta confirmar el peso para el envío exacto`, '',
             item.shippingCost ? `🚚 Envío del vendedor en EE. UU.: $${item.shippingCost}` : null,
             item.buyingFormat === 'AUCTION' ? '⚠️ Es una subasta' : null,
-            item.itemId ? `🆔 Item: ${item.itemId}` : null, '',
-            '¿Me confirman si está disponible y el total puesto en Venezuela?'
-        ]);
+            item.itemId ? `🆔 Item: ${item.itemId}` : null,
+            ok ? '¿Me confirman si está disponible?' : '¿Me confirman si está disponible y el envío exacto?'
+        ], ventana);
     }
     function abrirCotizacion() {
         abrirVentana(`<div class="co">
