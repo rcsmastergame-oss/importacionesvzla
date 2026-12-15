@@ -564,6 +564,11 @@ footer h4{color:#fff;font-size:14px;font-weight:800;margin-bottom:12px}
 .pv4-page figcaption{padding:9px 12px;font-size:12px;font-weight:700;color:var(--navy);background:var(--blue-soft);border-top:1px solid var(--line)}
 .pv4-page.big{grid-column:1/-1;cursor:zoom-out}
 .pv4-page.big img{max-width:760px;margin:0 auto}
+
+/* ===== Precio con envío incluido ===== */
+.price-skel{display:inline-block;min-width:130px;color:transparent!important;border-radius:8px;background:linear-gradient(100deg,#e9eff8 30%,#f6f9fd 50%,#e9eff8 70%);background-size:200% 100%;animation:shimmer 1.2s linear infinite;-webkit-user-select:none;user-select:none}
+.price-desde{font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-right:2px}
+.btn-comprar-ebay:disabled{opacity:.65;cursor:progress;transform:none;box-shadow:none}
 </style>
 </head>
 <body>
@@ -1543,6 +1548,10 @@ footer h4{color:#fff;font-size:14px;font-weight:800;margin-bottom:12px}
                 <div class="faq-question" onclick="toggleFaq(this)">¿Cómo recibo los manuales y guías? <span>▼</span></div>
                 <div class="faq-answer">Los recibes en tu correo y/o WhatsApp cuando verifiquemos el pago.</div>
             </div>
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFaq(this)">¿Cómo se calcula el envío de eBay a Venezuela? <span>▼</span></div>
+                <div class="faq-answer">Cobramos $18 por cada medio kilo (por cada 0,5 kg iniciado) más 2% de seguro por envío. Tomamos el peso de la descripción de la publicación y el precio que ves en cada producto ya incluye el envío. Si la publicación no indica el peso, te lo confirmamos por WhatsApp antes de comprar.</div>
+            </div>
         </div>
     </div>
 </div>
@@ -1626,6 +1635,183 @@ const GUIA4_PAGES = [
     let productosBusquedaActual = [];
     let todosLosProductosCargados = {}; 
     let metodoPagoSeleccionado = 'Zelle';
+
+    // ====== ENVÍO EBAY → VENEZUELA: el precio mostrado ya incluye envío y seguro ======
+    const ENVIO_USD_POR_BLOQUE = 18;   // USD por cada medio kilo
+    const ENVIO_BLOQUE_KG = 0.5;       // se cobra por bloque iniciado (1,2 kg = 3 bloques = $54)
+    const SEGURO_PCT = 0.02;           // 2% de seguro por envío, sobre el valor del producto en eBay
+    const PESO_CACHE_CLAVE = 'sh_peso_v1';
+    const PESO_CACHE_DIAS = 7;
+    const PESO_CONCURRENCIA = 3;       // consultas simultáneas a /api/item para leer el peso
+    const pesoItems = {};              // id -> kg (>0) | 0 = la publicación no indica peso | undefined = calculando
+    const detalleItems = new Map();    // id -> Promise con el detalle de la publicación
+    const pesoEnCurso = new Map(), pesoCola = [];
+    let pesoActivos = 0, ioPeso = null;
+
+    const UNIDAD_PESO = '(kilogramos?|kilos?|kgs?|gramos?|grams?|grs?|gr|g|libras?|pounds?|lbs?|lb|onzas?|ounces?|oz)';
+    const RE_PESO_ETIQ = /\b(weight|weighs|peso|pesa|wt\.?)/gi;
+    const RE_PESO_NO = /\b(capacity|capacidad|limit|l[ií]mite|max|m[aá]x|maximum|support|soporta|load|carga|hold|recommended|recomendad\w*|age|edad|up to)\b/i;
+    const RE_PESO_ENVIO = /\b(package|packaged|shipping|ship|gross|bruto|paquete|env[ií]o|with box|con caja)\b/i;
+    const RE_PESO_VAL = new RegExp('^([^0-9\\n]{0,30}?)(\\d+(?:[.,]\\d+)*)\\s*' + UNIDAD_PESO + '(?![a-z])\\.?(?:\\s*(?:,|and|y|&)?\\s*(\\d+(?:[.,]\\d+)?)\\s*(oz|ounces?|onzas?)(?![a-z]))?', 'i');
+    const RE_PESO_ASP = new RegExp('(\\d+(?:[.,]\\d+)*)\\s*' + UNIDAD_PESO + '(?![a-z])\\.?(?:\\s*(?:,|and|y|&)?\\s*(\\d+(?:[.,]\\d+)?)\\s*(oz|ounces?|onzas?)(?![a-z]))?', 'i');
+
+    function numPeso(t) {
+        t = String(t).trim();
+        t = /^\d{1,3}(,\d{3})+(\.\d+)?$/.test(t) ? t.replace(/,/g, '') : t.replace(',', '.');
+        const n = parseFloat(t); return isFinite(n) ? n : 0;
+    }
+    function aKg(n, u) {
+        const c = String(u).toLowerCase()[0];
+        if (c === 'k') return n;
+        if (c === 'g') return n / 1000;
+        if (c === 'l' || c === 'p') return n * 0.45359237;
+        if (c === 'o') return n * 0.028349523;
+        return 0;
+    }
+    function kgDeMatch(n1, u1, n2, u2) {
+        let kg = aKg(numPeso(n1), u1);
+        if (n2 && u2) kg += aKg(numPeso(n2), u2);
+        return (kg > 0.001 && kg <= 100) ? kg : 0;
+    }
+    function pesosEnTexto(txt) {
+        const out = []; let m; RE_PESO_ETIQ.lastIndex = 0;
+        while ((m = RE_PESO_ETIQ.exec(txt))) {
+            const antes = txt.slice(Math.max(0, m.index - 22), m.index);
+            const resto = txt.slice(m.index + m[0].length, m.index + m[0].length + 90);
+            const v = RE_PESO_VAL.exec(resto); if (!v) continue;
+            if (RE_PESO_NO.test(v[1]) || RE_PESO_NO.test(antes.slice(-14))) continue;   // "weight capacity 300 lbs", etc.
+            const kg = kgDeMatch(v[2], v[3], v[4], v[5]); if (!kg) continue;
+            out.push({ kg, envio: RE_PESO_ENVIO.test(antes) || RE_PESO_ENVIO.test(v[1]) });
+        }
+        return out;
+    }
+    function pesosEnAspectos(aspectos) {
+        const out = [];
+        normalizarAspectos(aspectos).forEach(a => {
+            if (!/weight|peso/i.test(a.n) || RE_PESO_NO.test(a.n)) return;
+            const v = RE_PESO_ASP.exec(String(a.v)); if (!v) return;
+            const kg = kgDeMatch(v[1], v[2], v[3], v[4]); if (!kg) return;
+            out.push({ kg, envio: RE_PESO_ENVIO.test(a.n) });
+        });
+        return out;
+    }
+    // Devuelve el peso en kg leído de la ficha técnica y de la descripción de la publicación (null si no hay)
+    function extraerPesoKg(desc, aspectos) {
+        const c = [...pesosEnAspectos(aspectos), ...pesosEnTexto(htmlATexto(desc || ''))];
+        if (!c.length) return null;
+        const env = c.filter(x => x.envio);                  // si hay peso de paquete/envío, manda ese
+        return Math.max(...(env.length ? env : c).map(x => x.kg));
+    }
+    const fmtKg = kg => kg < 1 ? Math.round(kg * 1000) + ' g' : (+kg.toFixed(2)) + ' kg';
+    const bloquesEnvio = kg => Math.max(1, Math.ceil(+(kg / ENVIO_BLOQUE_KG).toFixed(6)));
+
+    function calcularEnvio(item) {
+        const base = parseFloat(item.calculatedPrice || (item.price && item.price.value) || 0) || 0;
+        const kg = pesoItems[item.tempId || item.itemId];
+        const estado = kg === undefined ? 'pendiente' : (kg > 0 ? 'ok' : 'sin-peso');
+        const bloques = estado === 'ok' ? bloquesEnvio(kg) : 1;         // sin peso: se muestra el mínimo ("desde")
+        const envio = bloques * ENVIO_USD_POR_BLOQUE;
+        const seguro = +(base * SEGURO_PCT).toFixed(2);
+        return { base, kg: kg > 0 ? kg : 0, estado, bloques, envio, seguro, total: +(base + envio + seguro).toFixed(2) };
+    }
+    function htmlPrecioBox(item) {
+        const e = calcularEnvio(item), cur = esc(item.currency || 'USD');
+        if (e.estado === 'pendiente') return '<div class="price-main price-skel" aria-live="polite">Calculando…</div><div class="price-sub">Calculando envío a Venezuela</div>';
+        const bs = fmtBs(e.total * (1 + COMISION_PAGO_MOVIL) * TASA_BS) + ' · Pago Móvil';
+        if (e.estado === 'sin-peso') return `<div class="price-main" data-bs="1"><small class="price-desde">Desde</small> $${e.total.toFixed(2)} <span>${cur}</span></div><div class="price-bs">${bs}</div><div class="price-sub">Envío incluido · peso por confirmar</div>`;
+        return `<div class="price-main" data-bs="1">$${e.total.toFixed(2)} <span>${cur}</span></div><div class="price-bs">${bs}</div><div class="price-sub">Envío a Venezuela incluido · ${fmtKg(e.kg)}</div>`;
+    }
+    function textoTotalModal(item) {
+        const e = calcularEnvio(item);
+        if (e.estado === 'pendiente') return 'Calculando envío…';
+        if (e.estado === 'sin-peso') return `Desde $${e.total.toFixed(2)} USD · la publicación no indica el peso, te confirmamos el envío`;
+        return `$${e.total.toFixed(2)} USD · envío incluido (${fmtKg(e.kg)})`;
+    }
+    function actualizarTarjetaEnvio(card) {
+        const item = card._item; if (!item) return;
+        const e = calcularEnvio(item);
+        const box = card.querySelector('.price-box'); if (box) box.innerHTML = htmlPrecioBox(item);
+        const b = card.querySelector('.btn-comprar-ebay');
+        if (b) {
+            b.disabled = e.estado === 'pendiente';
+            b.textContent = e.estado === 'pendiente' ? 'Calculando envío…' : (e.estado === 'ok' ? 'Comprar · Pago Móvil' : 'Confirmar envío y comprar');
+        }
+    }
+    function refrescarEnvioId(id) {
+        document.querySelectorAll('.card[data-item-id]').forEach(c => { if (c._item && (c._item.tempId || c._item.itemId) === id) actualizarTarjetaEnvio(c); });
+        const m = document.getElementById('modalTotalEnvio');
+        if (m && window._modalItemId === id && todosLosProductosCargados[id]) m.textContent = textoTotalModal(todosLosProductosCargados[id]);
+    }
+
+    function leerCachePeso(id) {
+        try {
+            const o = JSON.parse(localStorage.getItem(PESO_CACHE_CLAVE) || '{}')[id];
+            if (o && Date.now() - o.t < PESO_CACHE_DIAS * 864e5) return o.kg;
+        } catch (e) {}
+        return undefined;
+    }
+    function guardarCachePeso(id, kg) {
+        try {
+            const all = JSON.parse(localStorage.getItem(PESO_CACHE_CLAVE) || '{}'), ahora = Date.now();
+            Object.keys(all).forEach(k => { if (ahora - all[k].t > PESO_CACHE_DIAS * 864e5) delete all[k]; });
+            const keys = Object.keys(all); if (keys.length > 800) keys.slice(0, keys.length - 800).forEach(k => delete all[k]);
+            all[id] = { kg, t: ahora };
+            localStorage.setItem(PESO_CACHE_CLAVE, JSON.stringify(all));
+        } catch (e) {}
+    }
+    function obtenerDetalleItem(id) {
+        if (!id) return Promise.resolve(null);
+        if (!detalleItems.has(id)) {
+            const p = (async () => {
+                try {
+                    const r = await fetch(`/api/item?id=${encodeURIComponent(id)}`);
+                    if (!r.ok) return null;
+                    const d = await r.json(), it = d.item || d;
+                    return { description: it.description || it.shortDescription || '', aspectos: it.localizedAspects || it.itemSpecifics || it.aspects || [] };
+                } catch (e) { return null; }
+            })();
+            detalleItems.set(id, p);
+            p.then(v => { if (!v) detalleItems.delete(id); });      // si falló, se puede reintentar
+        }
+        return detalleItems.get(id);
+    }
+    async function calcularPesoItem(item, id) {
+        let kg = extraerPesoKg(item.description || item.shortDescription, item.localizedAspects || item.itemSpecifics || item.aspects);
+        if (kg != null) { pesoItems[id] = kg; guardarCachePeso(id, kg); return; }
+        const c = leerCachePeso(id);
+        if (c !== undefined) { pesoItems[id] = c; return; }
+        if (!item.itemId) { pesoItems[id] = 0; return; }
+        const det = await obtenerDetalleItem(item.itemId);
+        if (!det) { pesoItems[id] = 0; return; }                    // sin conexión: no se guarda en caché
+        kg = extraerPesoKg(det.description, det.aspectos);
+        pesoItems[id] = kg || 0; guardarCachePeso(id, kg || 0);
+    }
+    function bombearPeso() {
+        while (pesoActivos < PESO_CONCURRENCIA && pesoCola.length) {
+            const t = pesoCola.shift(); pesoActivos++;
+            calcularPesoItem(t.item, t.id)
+                .catch(() => { if (pesoItems[t.id] === undefined) pesoItems[t.id] = 0; })
+                .finally(() => { pesoActivos--; pesoEnCurso.delete(t.id); t.res(); refrescarEnvioId(t.id); bombearPeso(); });
+        }
+    }
+    function resolverPeso(item, reintentar) {
+        const id = item && (item.tempId || item.itemId); if (!id) return Promise.resolve();
+        if (reintentar && pesoItems[id] === 0) delete pesoItems[id];
+        if (pesoItems[id] !== undefined) return Promise.resolve();
+        if (pesoEnCurso.has(id)) return pesoEnCurso.get(id);
+        const p = new Promise(res => { pesoCola.push({ item, id, res }); bombearPeso(); });
+        pesoEnCurso.set(id, p); return p;
+    }
+    function observarPesoCard(card) {
+        const item = card._item, id = item.tempId || item.itemId;
+        if (pesoItems[id] !== undefined) return;
+        if (typeof IntersectionObserver === 'undefined') { resolverPeso(item); return; }
+        if (!ioPeso) ioPeso = new IntersectionObserver(es => es.forEach(en => {
+            if (en.isIntersecting) { ioPeso.unobserve(en.target); resolverPeso(en.target._item); }
+        }), { rootMargin: '300px 0px' });
+        ioPeso.observe(card);
+    }
+
 
     const terminosAleatorios1 = ['MacBook Pro', 'PlayStation 5', 'Garmin Watch', 'GoPro Hero'];
     const terminosAleatorios2 = ['iPad Air', 'Nintendo Switch', 'Mechanical Keyboard', 'AirPods Pro'];
@@ -1865,9 +2051,6 @@ const GUIA4_PAGES = [
 
     function crearTarjetaHTML(item) {
         const title = item.title;
-        const basePrice = item.calculatedPrice || item.price?.value || 0;
-        const finalPrice = calcularPrecioConComision(basePrice);
-        const currency = item.currency || 'USD';
         
         const image = extraerImagenUrl(item);
         const itemId = item.itemId || Math.random().toString(36).substr(2, 9);
@@ -1875,13 +2058,18 @@ const GUIA4_PAGES = [
         
         const condition = item.condition || 'Nuevo / Open Box';
         const buyingFormat = item.buyingFormat === 'AUCTION' ? 'Subasta' : 'Comprar Ya';
-        const shippingInfo = item.shippingCost ? `Envío: $${item.shippingCost}` : 'Envío Internacional';
+        const shippingInfo = 'Envío a Venezuela incluido';
 
         item.tempId = itemId;
+        if (pesoItems[itemId] === undefined) {                         // ¿la ficha ya trae el peso? (si no, se lee de la descripción al verse la tarjeta)
+            const kgLocal = extraerPesoKg(item.description || item.shortDescription, item.localizedAspects || item.itemSpecifics || item.aspects);
+            if (kgLocal != null) pesoItems[itemId] = kgLocal;
+        }
 
         // Mensaje detallado para WhatsApp con toda la información y el link
         const card = document.createElement('div');
         card.className = 'card';
+        card.dataset.itemId = itemId; card._item = item;
         card.innerHTML = `
             <div class="card-badge">eBay Live</div>
             <div>
@@ -1894,16 +2082,14 @@ const GUIA4_PAGES = [
                 </div>
             </div>
             <div class="card-actions">
-                <div class="price-box">
-                    <div class="price-main" data-bs="1">$${finalPrice} <span>${currency}</span></div>
-                    <div class="price-bs">${fmtBs((parseFloat(basePrice)||0)*(1+COMISION_PAGO_MOVIL)*TASA_BS)} · Pago Móvil</div>
-                    <div class="price-sub">Ref: $${basePrice} + Flete Miami</div>
-                </div>
+                <div class="price-box">${htmlPrecioBox(item)}</div>
                 <button class="btn-details btn-preview" onclick="abrirModal('${itemId}')">👁️ Vista Detallada</button>
-                <button class="btn-details" onclick="comprarEbay('${itemId}')">Comprar · Pago Móvil</button>
+                <button class="btn-details btn-comprar-ebay" onclick="comprarEbay('${itemId}')">Comprar · Pago Móvil</button>
                 <button class="btn-details btn-wa" onclick="cotizarEbay('${itemId}')">💬 Cotizar por WhatsApp</button>
             </div>
         `;
+        actualizarTarjetaEnvio(card);
+        observarPesoCard(card);
         return card;
     }
 
@@ -1957,7 +2143,7 @@ const GUIA4_PAGES = [
                 </div>
 
                 <div style="font-size:11px; color:var(--text-main); line-height:1.6; background:#f8fafc; padding:10px; border-radius:10px; border:1px solid #e2e8f0;">
-                    <p><strong>Precio Base eBay:</strong> $${item.calculatedPrice || item.price?.value || 0} USD</p>
+                    <p><strong>Total en Venezuela:</strong> <span id="modalTotalEnvio">${textoTotalModal(item)}</span></p>
                     <p><strong>Condición:</strong> ${item.condition || 'No especificada'}</p>
                     <p><strong>Modalidad:</strong> ${item.buyingFormat === 'AUCTION' ? 'Subasta Activa' : 'Compra Inmediata'}</p>
                     <p style="margin-top:6px; color:var(--text-muted); font-size:10px;">Tiempo estimado de entrega en Venezuela: 8 a 15 días hábiles vía Miami.</p>
@@ -1972,7 +2158,9 @@ const GUIA4_PAGES = [
             </div>
         `;
         document.getElementById('productModal').classList.add('active');
+        window._modalItemId = tempId;
         cargarDescripcion(item);
+        resolverPeso(item, true);
     }
 
     function cerrarModal() { document.getElementById('productModal').classList.remove('active'); document.body.style.overflow=''; }
@@ -2029,11 +2217,13 @@ const GUIA4_PAGES = [
     }
     function comprarEbay(tempId) {
         const item = todosLosProductosCargados[tempId]; if (!item) return;
-        const base = parseFloat(item.calculatedPrice || (item.price && item.price.value) || 0) || 0;
+        const e = calcularEnvio(item);
+        if (e.estado === 'pendiente') { mostrarToast('Calculando el envío, un momento…'); resolverPeso(item); return; }
+        if (e.estado === 'sin-peso') { mostrarToast('La publicación no indica el peso: te confirmamos el envío por WhatsApp'); cotizarEbay(tempId); return; }
         abrirCheckout({
-            tipo: 'eBay', nombre: item.title, usd: +(base * (1 + COMISION_PAGO_MOVIL)).toFixed(2),
+            tipo: 'eBay', nombre: item.title, usd: +(e.total * (1 + COMISION_PAGO_MOVIL)).toFixed(2),
             url: item.itemWebUrl || item.itemUrl || '',
-            nota: 'Verificamos el producto y el total antes de comprarlo. Si hay flete u otros costos, te lo confirmamos por WhatsApp.'
+            nota: `Total con envío a Venezuela incluido (peso ${fmtKg(e.kg)}). Verificamos el producto y el total antes de comprarlo.`
         });
     }
     function enviarWhatsApp(lineas) {
@@ -2042,7 +2232,7 @@ const GUIA4_PAGES = [
     }
     function cotizarEbay(tempId) {
         const item = todosLosProductosCargados[tempId]; if (!item) return;
-        const base = parseFloat(item.calculatedPrice || (item.price && item.price.value) || 0) || 0;
+        const e = calcularEnvio(item), base = e.base;
         const url = item.itemWebUrl || item.itemUrl || '';
         enviarWhatsApp([
             'Hola Smart Hauss 👋, quiero cotizar este producto de eBay:', '',
@@ -2050,7 +2240,9 @@ const GUIA4_PAGES = [
             url ? `🔗 ${url}` : null,
             `💵 Precio en eBay: ${fmtUsd(base)} ${item.currency || 'USD'} (≈ ${fmtBs(base * TASA_BS)})`,
             `🏷️ Condición: ${item.condition || 'No especificada'}`,
-            item.shippingCost ? `🚚 Envío en EE. UU.: $${item.shippingCost}` : null,
+            e.estado === 'ok' ? `⚖️ Peso en la publicación: ${fmtKg(e.kg)} → envío a Venezuela + seguro incluidos` : '⚖️ La publicación no indica el peso (por confirmar)',
+            e.estado === 'ok' ? `💰 Total con envío: ${fmtUsd(e.total)} (≈ ${fmtBs(e.total * TASA_BS)})` : null,
+            item.shippingCost ? `🚚 Envío del vendedor en EE. UU.: $${item.shippingCost}` : null,
             item.buyingFormat === 'AUCTION' ? '⚠️ Es una subasta' : null,
             item.itemId ? `🆔 Item: ${item.itemId}` : null, '',
             '¿Me confirman si está disponible y el total puesto en Venezuela?'
@@ -2402,14 +2594,11 @@ const GUIA4_PAGES = [
         let desc = item.description || item.shortDescription || '';
         let aspectos = item.localizedAspects || item.itemSpecifics || item.aspects || [];
         if ((!desc || !normalizarAspectos(aspectos).length) && id) {
-            try {
-                const r = await fetch(`/api/item?id=${encodeURIComponent(id)}`);
-                if (r.ok) {
-                    const d = await r.json(), it = d.item || d;
-                    desc = desc || it.description || it.shortDescription || '';
-                    if (!normalizarAspectos(aspectos).length) aspectos = it.localizedAspects || it.itemSpecifics || it.aspects || [];
-                }
-            } catch (e) {}
+            const det = await obtenerDetalleItem(id);              // misma consulta que usa el cálculo del envío (no se repite)
+            if (det) {
+                desc = desc || det.description || '';
+                if (!normalizarAspectos(aspectos).length) aspectos = det.aspectos || [];
+            }
         }
         const body = document.getElementById('descBody'), box = document.getElementById('descAspectos');
         if (!body || window._descId !== id) return;                 // el cliente cerró o abrió otro producto
